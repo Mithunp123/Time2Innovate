@@ -92,6 +92,17 @@ export default function ProjectsPage() {
                     style={{ background: `radial-gradient(circle at 50% 50%, ${project.glow}, transparent 70%)` }}
                   />
 
+                  {/* Project Logo */}
+                  {project.logo && (
+                    <div className="absolute inset-0 flex items-center justify-center p-8">
+                      <img
+                        src={project.logo}
+                        alt={`${project.title} logo`}
+                        className="max-h-24 max-w-[70%] object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                  )}
+
                   {/* Type Badge – top right */}
                   <div className="absolute top-4 right-4 z-10">
                     <span
