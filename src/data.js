@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 
 import astroLogo from './assets/logos/astro.png'
+import astroxOrderLogo from './assets/logos/icon.png'
 import autorevivesLogo from './assets/logos/autorevives.png'
 import challengersTrustLogo from './assets/logos/challengers trust.png'
 import kalviflowLogo from './assets/logos/Kalviflow.png'
@@ -187,6 +188,17 @@ export const ALL_PROJECTS = [
     gradient: 'from-red-500/20 via-rose-500/10',
     glow: 'rgba(239,68,68,0.15)',
     link: 'https://ctrust.pages.dev/',
+  },
+  {
+    title: 'Astrox Tech – Order',
+    category: 'Order Management',
+    type: 'service',
+    logo: astroxOrderLogo,
+    description:
+      'The official business order management app for The Astro Technologies, helping the team manage incoming orders, track status updates, receive notifications, and streamline daily order operations.',
+    gradient: 'from-indigo-500/20 via-blue-500/10',
+    glow: 'rgba(99,102,241,0.15)',
+    link: '#',
   },
 ]
 
