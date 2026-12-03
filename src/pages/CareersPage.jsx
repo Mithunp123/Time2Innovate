@@ -27,7 +27,7 @@ const benefits = [
 ]
 
 const contactInfo = [
-  { icon: Mail, label: 'Email', value: 'careers@time2innovate.com' },
+  { icon: Mail, label: 'Email', value: 'time2innovateofficial@gmail.com' },
   { icon: Phone, label: 'Phone', value: '+91 8920544624' },
   { icon: MapPin, label: 'Location', value: 'India' },
 ]
