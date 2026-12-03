@@ -454,6 +454,75 @@ export const dbService = {
   },
 
   // ==========================================
+  // CONTACT INQUIRIES (`inquiries` collection)
+  // ==========================================
+  submitContactInquiry: async (formData) => {
+    const record = {
+      name: (formData.name || '').trim(),
+      email: (formData.email || '').trim(),
+      subject: (formData.subject || '').trim(),
+      message: (formData.message || '').trim(),
+      status: 'New',
+      createdAt: new Date().toISOString()
+    };
+
+    if (db) {
+      try {
+        const docRef = await addDoc(collection(db, 'inquiries'), {
+          ...record,
+          createdAtTimestamp: serverTimestamp()
+        });
+        await dbService.logActivity(`New contact inquiry from "${record.name}"`, 'create');
+        return { id: docRef.id, ...record };
+      } catch (err) {
+        lastFirestoreError = err.message || String(err);
+        console.warn("Firestore submitContactInquiry error, fallback to local store:", err);
+      }
+    }
+
+    const inquiries = getLocalStore('inquiries', []);
+    const localRecord = { id: `inq-${Date.now()}`, ...record };
+    setLocalStore('inquiries', [localRecord, ...inquiries]);
+    await dbService.logActivity(`New contact inquiry from "${record.name}"`, 'create');
+    return localRecord;
+  },
+
+  getContactInquiries: async () => {
+    if (db) {
+      try {
+        const querySnapshot = await getDocs(collection(db, 'inquiries'));
+        const list = [];
+        querySnapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        list.sort((a, b) => {
+          const timeA = a.createdAtTimestamp?.toMillis?.() ?? new Date(a.createdAt || 0).getTime();
+          const timeB = b.createdAtTimestamp?.toMillis?.() ?? new Date(b.createdAt || 0).getTime();
+          return timeB - timeA;
+        });
+        return list;
+      } catch (err) {
+        console.warn("Firestore getContactInquiries error, fallback to local store:", err);
+      }
+    }
+    return getLocalStore('inquiries', []);
+  },
+
+  updateInquiryStatus: async (id, status) => {
+    if (db) {
+      try {
+        await updateDoc(doc(db, 'inquiries', id), { status });
+      } catch (err) {
+        console.warn("Firestore updateInquiryStatus error:", err);
+      }
+    }
+    const inquiries = getLocalStore('inquiries', []);
+    const updated = inquiries.map((item) => (item.id === id ? { ...item, status } : item));
+    setLocalStore('inquiries', updated);
+    return true;
+  },
+
+  // ==========================================
   // SYNC & SEED UTILITY
   // ==========================================
   getLastFirestoreError: () => lastFirestoreError,

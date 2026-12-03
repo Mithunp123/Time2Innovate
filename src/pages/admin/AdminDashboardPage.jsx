@@ -15,24 +15,28 @@ import {
   Users, 
   Activity, 
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  Mail
 } from 'lucide-react';
 
 export default function AdminDashboardPage() {
   const [projects, setProjects] = useState([]);
   const [activities, setActivities] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copiedToken, setCopiedToken] = useState(null);
 
   useEffect(() => {
     async function loadData() {
       try {
-        const [projList, actList] = await Promise.all([
+        const [projList, actList, inqList] = await Promise.all([
           dbService.getProjects(),
-          dbService.getActivities()
+          dbService.getActivities(),
+          dbService.getContactInquiries()
         ]);
         setProjects(projList);
         setActivities(actList);
+        setInquiries(inqList);
       } catch (e) {
         console.error(e);
       } finally {
@@ -41,6 +45,14 @@ export default function AdminDashboardPage() {
     }
     loadData();
   }, []);
+
+  const handleToggleInquiryStatus = async (inquiry) => {
+    const nextStatus = inquiry.status === 'Reviewed' ? 'New' : 'Reviewed';
+    await dbService.updateInquiryStatus(inquiry.id, nextStatus);
+    setInquiries((prev) =>
+      prev.map((item) => (item.id === inquiry.id ? { ...item, status: nextStatus } : item))
+    );
+  };
 
   const totalProjects = projects.length;
   const pendingProjects = projects.filter(p => p.status === 'Pending').length;
@@ -219,6 +231,84 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
+        </div>
+
+        {/* Get in Touch Form Submissions */}
+        <div className="bg-gray-900/60 border border-white/10 rounded-3xl p-6 backdrop-blur-xl space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 className="text-base font-bold text-white flex items-center gap-2">
+              <Mail size={18} className="text-cyan-400" />
+              <span>Get in Touch Inquiries</span>
+            </h3>
+            <span className="text-xs font-mono text-gray-400">
+              {inquiries.filter((i) => i.status !== 'Reviewed').length} New / {inquiries.length} Total
+            </span>
+          </div>
+
+          {loading ? (
+            <p className="text-xs text-gray-400 py-4">Loading inquiries...</p>
+          ) : inquiries.length === 0 ? (
+            <p className="text-xs text-gray-400 py-4">No contact form submissions yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-gray-500 border-b border-white/10 uppercase tracking-wider font-mono">
+                    <th className="py-3 px-3">Sender</th>
+                    <th className="py-3 px-3">Subject &amp; Message</th>
+                    <th className="py-3 px-3">Date</th>
+                    <th className="py-3 px-3">Status</th>
+                    <th className="py-3 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {inquiries.map((inq) => (
+                    <tr key={inq.id} className="hover:bg-white/[0.02] align-top">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <div className="font-bold text-white">{inq.name}</div>
+                        <a
+                          href={`mailto:${inq.email}`}
+                          className="text-[11px] text-cyan-400 hover:underline"
+                        >
+                          {inq.email}
+                        </a>
+                      </td>
+                      <td className="py-3.5 px-3 max-w-md">
+                        <div className="font-semibold text-gray-200 mb-0.5">
+                          {inq.subject || 'No Subject'}
+                        </div>
+                        <p className="text-[11px] text-gray-400 whitespace-pre-wrap break-words">
+                          {inq.message}
+                        </p>
+                      </td>
+                      <td className="py-3.5 px-3 text-[11px] text-gray-400 font-mono whitespace-nowrap">
+                        {inq.createdAt ? new Date(inq.createdAt).toLocaleString() : '—'}
+                      </td>
+                      <td className="py-3.5 px-3 whitespace-nowrap">
+                        <span
+                          className={`px-2.5 py-1 rounded-md text-[10px] font-semibold uppercase tracking-wider ${
+                            inq.status === 'Reviewed'
+                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                              : 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
+                          }`}
+                        >
+                          {inq.status || 'New'}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                        <button
+                          onClick={() => handleToggleInquiryStatus(inq)}
+                          className="px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-gray-300 transition-colors text-[11px] font-medium cursor-pointer"
+                        >
+                          {inq.status === 'Reviewed' ? 'Mark New' : 'Mark Reviewed'}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
 
       </div>

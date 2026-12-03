@@ -1,11 +1,45 @@
-import { useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
-import { ArrowUpRight, Mail, Phone, MapPin, Send } from 'lucide-react'
+import { ArrowUpRight, Mail, Phone, MapPin, Send, CheckCircle2, AlertCircle } from 'lucide-react'
 import { AnimatedElement, ScrollReveal, SectionTag } from '../components'
 import { SERVICES, FEATURED_PROJECTS, STATS } from '../data'
+import { dbService } from '../services/dbService'
 
 export default function HomePage() {
   const { hash } = useLocation()
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
+  })
+  const [submitting, setSubmitting] = useState(false)
+  const [submitStatus, setSubmitStatus] = useState(null)
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault()
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      setSubmitStatus({ type: 'error', text: 'Please fill in your name, email, and message.' })
+      return
+    }
+    setSubmitting(true)
+    setSubmitStatus(null)
+    try {
+      await dbService.submitContactInquiry(formData)
+      setFormData({ name: '', email: '', subject: '', message: '' })
+      setSubmitStatus({
+        type: 'success',
+        text: 'Thank you! Your message has been sent and we will get back to you soon.',
+      })
+    } catch {
+      setSubmitStatus({
+        type: 'error',
+        text: 'Something went wrong while sending your message. Please try again.',
+      })
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   useEffect(() => {
     if (hash) {
@@ -306,34 +340,63 @@ export default function HomePage() {
             <ScrollReveal delay={100} className="lg:col-span-3">
               <form
                 className="liquid-glass rounded-2xl p-6 md:p-8 space-y-5"
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={handleContactSubmit}
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <input
                     type="text"
                     placeholder="Your Name"
                     className="glass-input"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
                   />
                   <input
                     type="email"
                     placeholder="Email Address"
                     className="glass-input"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
                   />
                 </div>
                 <input
                   type="text"
                   placeholder="Subject"
                   className="glass-input"
+                  value={formData.subject}
+                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  required
                 />
                 <textarea
                   placeholder="Tell us about your project..."
                   className="glass-input"
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  required
                 />
+                {submitStatus && (
+                  <div
+                    className={`flex items-center gap-2.5 text-sm px-4 py-3 rounded-xl border ${
+                      submitStatus.type === 'success'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                        : 'bg-red-500/10 border-red-500/30 text-red-300'
+                    }`}
+                  >
+                    {submitStatus.type === 'success' ? (
+                      <CheckCircle2 size={16} className="shrink-0" />
+                    ) : (
+                      <AlertCircle size={16} className="shrink-0" />
+                    )}
+                    <span>{submitStatus.text}</span>
+                  </div>
+                )}
                 <button
                   type="submit"
-                  className="bg-white text-black rounded-full font-medium px-8 py-3 flex items-center gap-2 hover:bg-gray-200 transition-colors duration-300 cursor-pointer w-full sm:w-auto justify-center"
+                  disabled={submitting}
+                  className="bg-white text-black rounded-full font-medium px-8 py-3 flex items-center gap-2 hover:bg-gray-200 transition-colors duration-300 cursor-pointer w-full sm:w-auto justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  Send Message
+                  {submitting ? 'Sending...' : 'Send Message'}
                   <Send size={16} />
                 </button>
               </form>
