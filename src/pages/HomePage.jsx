@@ -349,10 +349,10 @@ export default function HomePage() {
                   <div>
                     <div className="text-sm text-gray-400 mb-1">Email</div>
                     <a
-                      href="mailto:hello@time2innovate.com"
+                      href="mailto:time2innovateofficial@gmail.com"
                       className="text-sm sm:text-base hover:text-gray-300 transition-colors"
                     >
-                      support@time2orders.com
+                      time2innovateofficial@gmail.com
                     </a>
                   </div>
                 </div>
