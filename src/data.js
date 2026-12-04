@@ -173,7 +173,7 @@ export const ALL_PROJECTS = [
     type: 'service',
     logo: astroLogo,
     description:
-      'A professional portfolio website showcasing astrology services, consultation details, business information, and customer engagement features.',
+      'A professional portfolio website showcasing business information and customer engagement features.',
     gradient: 'from-slate-400/20 via-blue-400/10',
     glow: 'rgba(148,163,184,0.15)',
     link: 'https://theastro.pages.dev/',
