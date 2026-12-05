@@ -184,7 +184,7 @@ export const ALL_PROJECTS = [
     type: 'service',
     logo: challengersTrustLogo,
     description:
-      'A blood donation and blood bank management system that connects donors, hospitals, and patients while simplifying blood inventory management and emergency requests.',
+      'A blood donation and blood bank management system that connects donors while simplifying blood inventory management and emergency requests.',
     gradient: 'from-red-500/20 via-rose-500/10',
     glow: 'rgba(239,68,68,0.15)',
     link: 'https://ctrust.pages.dev/',
