@@ -162,7 +162,7 @@ export const ALL_PROJECTS = [
     type: 'service',
     logo: astroLogo,
     description:
-      'A comprehensive billing and invoice management system developed for an astrology business, enabling customer management, invoice generation, and payment tracking.',
+      'A comprehensive billing and invoice management system developed for an  business, enabling customer management, invoice generation, and payment tracking.',
     gradient: 'from-yellow-500/20 via-amber-500/10',
     glow: 'rgba(234,179,8,0.15)',
     link: 'https://theastrotech.pages.dev/login',
