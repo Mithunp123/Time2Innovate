@@ -129,7 +129,7 @@ export const ALL_PROJECTS = [
     type: 'product',
     logo: kalviflowLogo,
     description:
-      'A education platform designed to manage records, monitor activities, and provide real-time status updates through an organized dashboard.',
+      'A Education platform designed to manage records, monitor activities, and provide real-time status updates through an organized dashboard for tution and parents',
     gradient: 'from-lime-500/20 via-emerald-500/10',
     glow: 'rgba(132,204,22,0.15)',
     link: 'https://play.google.com/store/apps/details?id=com.kalviflow.app',
