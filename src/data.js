@@ -157,7 +157,7 @@ export const ALL_PROJECTS = [
     link: 'https://autorevives.com/',
   },
   {
-    title: 'TheAstro Billing System',
+    title: 'The Astro Billing System',
     category: 'Billing & Invoicing',
     type: 'service',
     logo: astroLogo,
@@ -168,7 +168,7 @@ export const ALL_PROJECTS = [
     link: 'https://theastrotech.pages.dev/login',
   },
   {
-    title: 'TheAstro Portfolio Website',
+    title: 'The Astro Portfolio Website',
     category: 'Portfolio & Branding',
     type: 'service',
     logo: astroLogo,
